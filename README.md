@@ -14,6 +14,9 @@ the body text cites it.
 It is the extraction half of [monograph](https://github.com/worldwise001/monograph), which links papers
 through the references they share.
 
+> [!WARNING]
+> **Experimental, and written almost entirely by an AI (Claude) under human direction.** It has unit tests and has been run against four real papers, but it hasn't had a careful human review. Parsing is heuristic, so treat the output as a best guess and check anything important against the source PDF. Read the code before relying on it for anything you care about.
+
 ## Install
 
 ```bash
@@ -50,7 +53,3 @@ layer) and unusual templates give partial results.
 - [Output format](docs/output-format.md): the `Paper`, `Section` and `Reference` fields.
 - [How it works](docs/how-it-works.md): the four pipeline stages and their limits.
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, checks and conventions.
-
-## AI disclosure
-
-Most of the code, tests and documentation here were written by Claude, Anthropic's AI model, under the maintainer's direction. The maintainer reviews and merges the changes, and commits carry a `Co-Authored-By` trailer. Parsing is heuristic and the output can be wrong, so check anything important against the source PDF.
