@@ -20,7 +20,7 @@ from paperminer.names import looks_like_initials, looks_like_name, split_authors
         ("Ludwig van Beethoven", ["Ludwig van Beethoven"]),
     ],
 )
-def test_split_authors(text: str, expected: list) -> None:
+def test_split_authors(text: str, expected: list[str]) -> None:
     assert split_authors(text) == expected
 
 

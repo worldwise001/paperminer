@@ -14,6 +14,7 @@ from pdfminer.high_level import extract_pages
 from pdfminer.layout import LAParams, LTChar, LTPage, LTTextBoxHorizontal, LTTextLineHorizontal
 
 PdfSource = str | Path | IOBase
+Style = tuple[str, float]  # (font name, size)
 
 BOLD_MARKERS = ("bold", "black", "heavy", "semibold", "medi", ".b", "-b", "cmbx", "nimbussanl-bold")
 
@@ -45,7 +46,7 @@ class Line:
         return any(marker in name for marker in BOLD_MARKERS)
 
     @property
-    def style(self) -> tuple:
+    def style(self) -> Style:
         """The (font name, size) pair used to compare lines' typography."""
         return (self.font, self.size)
 
@@ -55,11 +56,11 @@ class Line:
         return self.page_height - self.y1
 
 
-def _dominant_style(line: LTTextLineHorizontal) -> tuple:
-    counts: Counter = Counter()
+def _dominant_style(line: LTTextLineHorizontal) -> Style:
+    counts: Counter[Style] = Counter()
     for char in line:
         if isinstance(char, LTChar) and char.get_text().strip():
-            counts[(char.fontname, round(char.size, 1))] += 1
+            counts[(str(char.fontname), round(float(char.size), 1))] += 1
     if not counts:
         return ("", 0.0)
     return counts.most_common(1)[0][0]

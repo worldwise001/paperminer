@@ -13,7 +13,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
-from paperminer.extract import Line
+from paperminer.extract import Line, Style
 from paperminer.text import clean, join_lines
 
 FURNITURE, TITLE, FRONT, HEADING, ABSTRACT, KEYWORDS = "furniture", "title", "front", "heading", "abstract", "keywords"
@@ -52,8 +52,8 @@ class Classification:
     """Roles for every line plus the document statistics they were derived from."""
 
     lines: list[Line]
-    body_style: tuple[str, float]
-    heading_styles: set[tuple[str, float]] = field(default_factory=set)
+    body_style: Style
+    heading_styles: set[Style] = field(default_factory=set)
     headings: dict[int, Heading] = field(default_factory=dict)
     footnotes_seen: int = 0
 
@@ -63,9 +63,9 @@ class Classification:
         return self.body_style[1]
 
 
-def dominant_style(lines: list[Line]) -> tuple[str, float]:
+def dominant_style(lines: list[Line]) -> Style:
     """Return the (font, size) pair that covers the most characters."""
-    counts: Counter = Counter()
+    counts: Counter[Style] = Counter()
     for line in lines:
         counts[line.style] += len(line.text)
     return counts.most_common(1)[0][0] if counts else ("", 0.0)
@@ -106,7 +106,7 @@ def mark_furniture(lines: list[Line]) -> None:
             line.role = FURNITURE
 
 
-def learn_heading_styles(lines: list[Line], body_style: tuple[str, float]) -> set[tuple[str, float]]:
+def learn_heading_styles(lines: list[Line], body_style: Style) -> set[Style]:
     """Return the styles used by lines that read like standard headings, excluding the body style."""
     styles = {line.style for line in lines if line.role != FURNITURE and KNOWN_HEADING.match(clean(line.text))}
     styles.discard(body_style)

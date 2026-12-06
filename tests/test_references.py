@@ -74,7 +74,7 @@ from paperminer.references import count_citations, find_year, parse_reference, s
         ),
     ],
 )
-def test_parse_reference_styles(raw: str, authors: list, title: str, venue: str, year: int) -> None:
+def test_parse_reference_styles(raw: str, authors: list[str], title: str, venue: str, year: int) -> None:
     reference = parse_reference(raw)
     assert (reference.authors, reference.title, reference.venue, reference.year) == (authors, title, venue, year)
 

@@ -24,13 +24,13 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --locked
       - name: ruff (lint + docstrings + McCabe complexity <= 10)
-        run: uv run ruff check .
+        run: uv run ruff check src tests
       - name: ruff format
-        run: uv run ruff format --check --line-length 120 .
-      - name: mypy
-        run: uv run mypy paperminer test
+        run: uv run ruff format --check src tests
+      - name: mypy --strict
+        run: uv run mypy
       - name: xenon (cyclomatic complexity gate)
-        run: uv run xenon --max-absolute B --max-modules B --max-average A paperminer
+        run: uv run xenon --max-absolute B --max-modules B --max-average A src/paperminer
 
   test:
     name: Tests (Python ${{ matrix.python }})

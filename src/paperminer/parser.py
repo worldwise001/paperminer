@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 
 from paperminer import classify as roles
 from paperminer.classify import Classification, Heading, classify
-from paperminer.extract import Line, PdfSource, extract_lines
+from paperminer.extract import Line, PdfSource, Style, extract_lines
 from paperminer.layout import reading_order
 from paperminer.model import Paper, Section
 from paperminer.names import split_authors
@@ -44,7 +44,7 @@ def front_matter_authors(lines: list[Line]) -> list[str]:
     Title blocks mix names, affiliations and emails. Names are set in one style, usually the largest one
     in the block, so among the styles that yield plausible names the largest wins (ties: most names).
     """
-    by_style: dict[tuple, list[str]] = {}
+    by_style: dict[Style, list[str]] = {}
     for line in lines:
         by_style.setdefault(line.style, []).append(line.text)
     candidates = []
@@ -59,7 +59,7 @@ def front_matter_authors(lines: list[Line]) -> list[str]:
 
 def abstract_from_front(lines: list[Line]) -> str | None:
     """Return an untitled abstract: the first pdfminer box in the title block that reads like a paragraph."""
-    boxes: dict[tuple, list[Line]] = {}
+    boxes: dict[tuple[int, int], list[Line]] = {}
     for line in lines:
         boxes.setdefault((line.page, line.box), []).append(line)
     for box in boxes.values():
@@ -163,6 +163,6 @@ def parse(source: PdfSource) -> Paper:
     return parse_lines(extract_lines(source))
 
 
-def role_counts(classification: Classification) -> Counter:
+def role_counts(classification: Classification) -> Counter[str]:
     """Count lines per role; handy when tuning the heuristics on a new layout."""
     return Counter(line.role for line in classification.lines)

@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 from paperminer.extract import Line
 from paperminer.layout import LEFT, RIGHT, SPAN, column_of, is_two_column, order_page, reading_order
-from test.conftest import texts
+from tests.conftest import texts
 
 
 def test_merges_fragments_on_one_baseline(make_line: Callable[..., Line]) -> None:

@@ -1,6 +1,6 @@
 # paperminer
 
-[![CI](https://github.com/worldwise001/paperminer/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/worldwise001/paperminer/actions/workflows/ci.yml)
+[![CI](https://github.com/worldwise001/paperminer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/worldwise001/paperminer/actions/workflows/ci.yml)
 [![Coverage](https://raw.githubusercontent.com/worldwise001/paperminer/python-coverage-comment-action-data/badge.svg)](https://github.com/worldwise001/paperminer/tree/python-coverage-comment-action-data)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
 [![Code style: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -59,19 +59,19 @@ All of it is heuristic. It handles common LaTeX conference and journal layouts w
 ## Develop
 
 ```bash
-uv sync                      # create .venv with dev tools
-uv run pytest                # tests + branch coverage (fails under 90%)
-uv run ruff check .          # lint, docstrings, McCabe complexity <= 10
-uv run ruff format .         # formatting
-uv run mypy paperminer test  # types
-uv run xenon --max-absolute B --max-modules B --max-average A paperminer  # complexity gate
+uv sync                        # create .venv with dev tools (or let direnv's `layout uv` do it)
+uv run ruff check src/ tests/  # lint, Google-style docstrings, McCabe complexity <= 10
+uv run ruff format src/ tests/ # formatting
+uv run mypy                    # mypy --strict over src/ and tests/
+uv run pytest                  # tests + branch coverage (fails under 90%)
+uv run xenon --max-absolute B --max-modules B --max-average A src/paperminer  # complexity gate
 ```
 
 The tests generate their own PDFs with reportlab, so no third-party papers are kept in the repository.
 To also smoke-test a folder of real papers locally:
 
 ```bash
-PAPERMINER_SAMPLES=~/papers uv run pytest test/test_samples.py
+PAPERMINER_SAMPLES=~/papers uv run pytest tests/test_samples.py
 ```
 
 CI (GitHub Actions) runs all of the above on Python 3.10–3.14. The coverage badge is published to the

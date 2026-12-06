@@ -2,7 +2,7 @@
 
 Real papers are not committed (they belong to their authors). Set the variable to run these locally:
 
-    PAPERMINER_SAMPLES=~/papers uv run pytest test/test_samples.py
+    PAPERMINER_SAMPLES=~/papers uv run pytest tests/test_samples.py
 """
 
 import os

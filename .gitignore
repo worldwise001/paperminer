@@ -113,3 +113,4 @@ venv/
 .pytest_cache/
 coverage.xml
 .coverage
+.direnv/
