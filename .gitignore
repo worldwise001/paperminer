@@ -104,3 +104,12 @@ venv.bak/
 .mypy_cache/
 
 .idea/**
+
+.venv/
+venv/
+.idea/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+coverage.xml
+.coverage

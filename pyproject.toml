@@ -1,0 +1,60 @@
+[project]
+name = "paperminer"
+version = "0.2.0"
+description = "pdfminer.six extension that extracts the structure of research papers"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Sarah Harvey" }]
+requires-python = ">=3.10"
+dependencies = ["pdfminer.six>=20250506"]
+keywords = ["pdfminer", "pdf", "paper", "research", "citations"]
+
+[project.urls]
+Homepage = "https://github.com/worldwise001/paperminer"
+
+[project.scripts]
+paperminer = "paperminer.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-cov>=5", "mypy>=1.10", "ruff>=0.6", "reportlab>=4", "radon>=6", "xenon>=0.9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+addopts = "--cov=paperminer --cov-branch --cov-report=term-missing:skip-covered --cov-report=xml"
+
+[tool.coverage.run]
+relative_files = true
+
+[tool.coverage.report]
+fail_under = 90
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, D docstrings, C90 complexity, B bugbear, UP pyupgrade,
+# SIM simplify, N naming, RUF ruff-specific.
+select = ["E", "W", "F", "I", "D", "C90", "B", "UP", "SIM", "N", "RUF"]
+ignore = ["D203", "D213", "RUF001", "RUF002", "RUF003"]  # unicode quotes/dashes are data in this project
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"test/*" = ["D100", "D103"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.mypy]
+python_version = "3.10"
+disallow_untyped_defs = true
+strict_optional = true
+warn_no_return = true
+ignore_missing_imports = true
