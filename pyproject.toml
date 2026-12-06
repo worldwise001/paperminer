@@ -4,13 +4,34 @@ version = "0.2.0"
 description = "pdfminer.six extension that extracts the structure of research papers"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Sarah Harvey" }]
 requires-python = ">=3.10"
 dependencies = ["pdfminer.six>=20250506"]
-keywords = ["pdfminer", "pdf", "paper", "research", "citations"]
+keywords = ["pdfminer", "pdf", "paper", "research", "citations", "bibliography", "text-extraction"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Text Processing :: General",
+    "Typing :: Typed",
+]
 
 [project.urls]
 Homepage = "https://github.com/worldwise001/paperminer"
+Source = "https://github.com/worldwise001/paperminer"
+Issues = "https://github.com/worldwise001/paperminer/issues"
+Changelog = "https://github.com/worldwise001/paperminer/blob/main/CHANGELOG.md"
 
 [project.scripts]
 paperminer = "paperminer.cli:main"
@@ -72,3 +93,6 @@ files = ["src", "tests"]
 [[tool.mypy.overrides]]
 module = ["pdfminer.*", "reportlab.*"]
 ignore_missing_imports = true
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
