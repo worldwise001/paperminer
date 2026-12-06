@@ -2,19 +2,19 @@
 
 [Full report](https://htmlpreview.github.io/?https://github.com/worldwise001/paperminer/blob/python-coverage-comment-action-data/htmlcov/index.html)
 
-| Name                       |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
-|--------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
-| paperminer/\_\_init\_\_.py |        4 |        0 |        0 |        0 |    100% |           |
-| paperminer/classify.py     |      186 |        5 |       66 |        4 |     96% |145, 163-165, 190-\>194, 206 |
-| paperminer/cli.py          |       31 |        0 |        4 |        0 |    100% |           |
-| paperminer/extract.py      |       49 |        4 |       20 |        5 |     87% |64, 71, 74, 77, 96-\>98 |
-| paperminer/layout.py       |       62 |        0 |       22 |        0 |    100% |           |
-| paperminer/model.py        |       50 |        0 |        8 |        0 |    100% |           |
-| paperminer/names.py        |       50 |        0 |       10 |        0 |    100% |           |
-| paperminer/parser.py       |       98 |        7 |       40 |        5 |     90% |26, 56, 68, 75-77, 86-\>88, 168 |
-| paperminer/references.py   |      154 |        1 |       56 |        1 |     99% |       228 |
-| paperminer/text.py         |       34 |        0 |       12 |        0 |    100% |           |
-| **TOTAL**                  |  **718** |   **17** |  **238** |   **15** | **96%** |           |
+| Name                           |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
+|------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
+| src/paperminer/\_\_init\_\_.py |        5 |        0 |        0 |        0 |    100% |           |
+| src/paperminer/classify.py     |      186 |        5 |       66 |        4 |     96% |205, 236-238, 277-\>281, 300 |
+| src/paperminer/cli.py          |       31 |        0 |        4 |        0 |    100% |           |
+| src/paperminer/extract.py      |       50 |        4 |       20 |        5 |     87% |85, 101, 104, 107, 134-\>136 |
+| src/paperminer/layout.py       |       62 |        0 |       22 |        0 |    100% |           |
+| src/paperminer/model.py        |       50 |        0 |        8 |        0 |    100% |           |
+| src/paperminer/names.py        |       50 |        0 |       10 |        0 |    100% |           |
+| src/paperminer/parser.py       |       98 |        7 |       40 |        5 |     90% |34, 78, 97, 112-114, 130-\>132, 262 |
+| src/paperminer/references.py   |      154 |        1 |       56 |        1 |     99% |       309 |
+| src/paperminer/text.py         |       34 |        0 |       12 |        0 |    100% |           |
+| **TOTAL**                      |  **720** |   **17** |  **238** |   **15** | **96%** |           |
 
 
 ## Setup coverage badge
