@@ -1008,14 +1008,14 @@ requires-dist = [{ name = "pdfminer-six", specifier = ">=20250506" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mypy", specifier = ">=1.10" },
-    { name = "pydoclint", specifier = ">=0.5" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-cov", specifier = ">=5" },
+    { name = "mypy", specifier = ">=1.18" },
+    { name = "pydoclint", specifier = ">=0.7" },
+    { name = "pytest", specifier = ">=8.4" },
+    { name = "pytest-cov", specifier = ">=6" },
     { name = "radon", specifier = ">=6" },
-    { name = "reportlab", specifier = ">=4" },
-    { name = "ruff", specifier = ">=0.6" },
-    { name = "xenon", specifier = ">=0.9" },
+    { name = "reportlab", specifier = ">=4.4" },
+    { name = "ruff", specifier = ">=0.13" },
+    { name = "xenon", specifier = ">=0.9.3" },
 ]
 
 [[package]]
