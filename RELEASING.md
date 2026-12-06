@@ -18,18 +18,11 @@ Releases are published to PyPI by [`release.yml`](.github/workflows/release.yml)
    `twine check --strict`, verifies the tag, then publishes through the `pypi` environment
    (approve it there if you configured required reviewers).
 
-Dry run: Actions → Release → *Run workflow* publishes the current `main` build to TestPyPI
-(`skip-existing`, so re-runs are safe). A given version can be uploaded to PyPI only once.
-
 ## One-time setup (owner)
 
 - [ ] pypi.org → project `paperminer` → Manage → Publishing → add a GitHub publisher:
       owner `worldwise001`, repository `paperminer`, workflow `release.yml`, environment `pypi`.
-- [ ] (For dry runs) test.pypi.org → Publishing → add a *pending* publisher for `paperminer` with
-      the same owner/repo/workflow and environment `testpypi`.
 - [ ] GitHub → repo Settings → Environments → create `pypi` (recommended: required reviewers
       and deployment branches/tags limited to `v*`).
-- [ ] Create environment `testpypi` (no reviewers needed).
 - [ ] Revoke any old PyPI API token (pypi.org → Account settings → API tokens) and remove any
       `PYPI_API_TOKEN`-style secrets from the repository.
-- [ ] Optional: enable 2FA/recovery codes check on the PyPI account.

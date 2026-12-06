@@ -1,12 +1,10 @@
 name: Release
 
 # Publishes to PyPI when a GitHub release is published (tag vX.Y.Z, matching pyproject.toml).
-# Manual runs (workflow_dispatch) publish to TestPyPI only. Authentication is PyPI Trusted
-# Publishing (OIDC); no API tokens are stored in this repository.
+# Authentication is PyPI Trusted Publishing (OIDC); no API tokens are stored in this repository.
 on:
   release:
     types: [published]
-  workflow_dispatch:
 
 permissions: {}
 
@@ -41,8 +39,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Tag must match the pyproject version
-        if: github.event_name == 'release'
-        env:
+            env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           version=$(uv version --short)
@@ -61,7 +58,6 @@ jobs:
 
   publish-pypi:
     name: Publish to PyPI
-    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -75,23 +71,3 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@v1.14.3
-
-  publish-testpypi:
-    name: Publish to TestPyPI
-    if: github.event_name == 'workflow_dispatch'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: testpypi
-      url: https://test.pypi.org/project/paperminer/
-    permissions:
-      id-token: write # PyPI Trusted Publishing (OIDC)
-    steps:
-      - uses: actions/download-artifact@v8.0.2
-        with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@v1.14.3
-        with:
-          repository-url: https://test.pypi.org/legacy/
-          skip-existing: true
