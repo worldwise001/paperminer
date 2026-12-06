@@ -36,7 +36,7 @@ Fields that could not be recognised are `None` or empty, so check before use.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `raw` | `str` | The entry as printed. Always set |
-| `label` | `str \| None` | Marker such as `[3]` or `Smith 2020` |
+| `label` | `str \| None` | Bibliography marker without brackets, such as `3` for `[3]` |
 | `authors` | `list[str]` | Author names |
 | `title` | `str \| None` | Title of the cited work |
 | `venue` | `str \| None` | Journal or conference |
