@@ -15,6 +15,12 @@ def clean(text: str) -> str:
 
     TeX fonts often emit an accent as a separate spacing character before its letter ("D¨om¨osi");
     those are folded into the letter ("Dömösi").
+
+    Args:
+        text: Raw text from the PDF.
+
+    Returns:
+        The cleaned text.
     """
     for ligature, letters in LIGATURES.items():
         text = text.replace(ligature, letters)
@@ -24,7 +30,15 @@ def clean(text: str) -> str:
 
 
 def _joins_without_space(previous: str, following: str) -> bool:
-    """Return True when a line break inside a URL or DOI should not become a space."""
+    """Return True when a line break inside a URL or DOI should not become a space.
+
+    Args:
+        previous: Text so far.
+        following: The next line.
+
+    Returns:
+        Whether to join without a space.
+    """
     tail = URL_TAIL.search(previous)
     return bool(tail) and previous[-1:] in "/.-_?=&#:" and bool(following) and not following[0].isspace()
 
@@ -34,6 +48,12 @@ def join_lines(lines: Iterable[str]) -> str:
 
     A trailing hyphen between two lowercase (or two ALL-CAPS) words is treated as a line-break hyphen and
     removed ("inno-" + "vations" -> "innovations"); URLs and DOIs broken across lines are rejoined without a space.
+
+    Args:
+        lines: The wrapped lines.
+
+    Returns:
+        One string of running text.
     """
     result = ""
     for raw in lines:
@@ -54,7 +74,14 @@ def join_lines(lines: Iterable[str]) -> str:
 
 
 def normalize_for_match(text: str) -> str:
-    """Return a lowercase alphanumeric-only form of text, for comparing titles across papers."""
+    """Return a lowercase alphanumeric-only form of text, for comparing titles across papers.
+
+    Args:
+        text: A title or other text.
+
+    Returns:
+        The normalised form.
+    """
     text = unicodedata.normalize("NFKD", clean(text))
     text = "".join(char for char in text if not unicodedata.combining(char))
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()

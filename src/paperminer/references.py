@@ -85,12 +85,26 @@ NOISE = re.compile(
 
 
 def _starts_by_label(lines: list[Line]) -> list[bool]:
-    """Mark lines that begin with a bracketed label such as "[7]"."""
+    """Mark lines that begin with a bracketed label such as "[7]".
+
+    Args:
+        lines: Bibliography lines.
+
+    Returns:
+        One flag per line.
+    """
     return [bool(LABEL.match(clean(line.text))) for line in lines]
 
 
 def _column_key(line: Line) -> tuple[int, bool]:
-    """Group lines by page and by which half of the page they start in."""
+    """Group lines by page and by which half of the page they start in.
+
+    Args:
+        line: A bibliography line.
+
+    Returns:
+        ``(page, starts_in_right_half)``.
+    """
     return (line.page, line.x0 >= line.page_width / 2 - 2)
 
 
@@ -98,6 +112,12 @@ def _starts_by_indent(lines: list[Line]) -> list[bool] | None:
     """Mark lines flush with their column's left edge, if the bibliography uses hanging indents.
 
     Returns None when no column shows an indent, so the caller can fall back to vertical gaps.
+
+    Args:
+        lines: Bibliography lines (at least one).
+
+    Returns:
+        One flag per line, or None without hanging indents.
     """
     left_edge: dict[tuple[int, bool], float] = {}
     right_edge: dict[tuple[int, bool], float] = {}
@@ -111,7 +131,14 @@ def _starts_by_indent(lines: list[Line]) -> list[bool] | None:
 
 
 def _starts_by_gap(lines: list[Line]) -> list[bool]:
-    """Mark lines preceded by a larger-than-usual vertical gap (or starting a new page or column)."""
+    """Mark lines preceded by a larger-than-usual vertical gap (or starting a new page or column).
+
+    Args:
+        lines: Bibliography lines (at least one).
+
+    Returns:
+        One flag per line; the first is always True.
+    """
     gaps = [b.top - a.top for a, b in itertools.pairwise(lines) if a.page == b.page and b.top > a.top]
     usual = median(gaps) if gaps else 0.0
     starts = [True]
@@ -122,7 +149,14 @@ def _starts_by_gap(lines: list[Line]) -> list[bool]:
 
 
 def split_entries(lines: list[Line]) -> list[str]:
-    """Split bibliography lines into one joined string per entry."""
+    """Split bibliography lines into one joined string per entry.
+
+    Args:
+        lines: Lines with the ``REFERENCE`` role, in reading order.
+
+    Returns:
+        The entries' text, in order.
+    """
     if not lines:
         return []
     starts = _starts_by_label(lines)
@@ -148,6 +182,14 @@ def _ends_segment(text: str, start: int, stop: int) -> bool:
 
     It does not after an initial ("J."), a known abbreviation ("Proc."), dotted initials ("G.K.M."),
     or inside parentheses ("(2nd. ed.)").
+
+    Args:
+        text: The whole entry.
+        start: Where the current segment began.
+        stop: Position of the period.
+
+    Returns:
+        Whether to split at ``stop``.
     """
     chunk = text[start:stop]
     word = re.split(r"\s", chunk)[-1]
@@ -162,6 +204,12 @@ def sentences(text: str) -> list[str]:
     """Split a reference into period-terminated segments, skipping initials and abbreviations.
 
     Segments that contain no letters at all (", 2013.") are dropped.
+
+    Args:
+        text: One bibliography entry.
+
+    Returns:
+        The segments, each keeping its final period.
     """
     segments: list[str] = []
     start = 0
@@ -174,7 +222,14 @@ def sentences(text: str) -> list[str]:
 
 
 def _strip(segment: str | None) -> str | None:
-    """Trim punctuation and an "In:" prefix from a field; return None when nothing is left."""
+    """Trim punctuation and an "In:" prefix from a field; return None when nothing is left.
+
+    Args:
+        segment: A raw field, or None.
+
+    Returns:
+        The cleaned field, or None.
+    """
     if segment is None:
         return None
     segment = re.sub(r"^(in:?\s+)", "", segment.strip(" .,:;"), flags=re.IGNORECASE).strip(" .,:;")
@@ -185,6 +240,12 @@ def find_year(text: str) -> int | None:
     """Return the publication year: a parenthesised year if present, else the last bare year.
 
     Years that are part of a page range ("1838–1853") are ignored.
+
+    Args:
+        text: Entry text.
+
+    Returns:
+        The year, or None.
     """
     paren = PAREN_YEAR.search(text)
     if paren:
@@ -198,6 +259,12 @@ def surname_first_prefix(body: str) -> tuple[str, str] | None:
 
     Recognises author lists written surname-first with initials (USENIX, APA). Returns None when the
     entry does not start that way.
+
+    Args:
+        body: Entry text without its label.
+
+    Returns:
+        ``(authors, rest)``, or None.
     """
     match = SURNAME_FIRST_LIST.match(body)
     if not match or not match.group(0).strip():
@@ -209,7 +276,15 @@ Fields = tuple[str, str | None, str | None, int | None]
 
 
 def _fields_after_authors(authors: str, rest: str) -> Fields:
-    """Fields when the authors are already known: an optional "(year)", then title, then venue."""
+    """Fields when the authors are already known: an optional "(year)", then title, then venue.
+
+    Args:
+        authors: The author list text.
+        rest: Everything after it.
+
+    Returns:
+        ``(authors, title, venue, year)``.
+    """
     rest = re.sub(r"^et al\.?,?\s*", "", rest, flags=re.IGNORECASE)
     year_match = re.match(r"^\(?((?:1[89]|20)\d\d)[a-z]?\)?[.:,]?\s*", rest)
     year = int(year_match[1]) if year_match else None
@@ -222,6 +297,12 @@ def _fields_by_sentence(body: str) -> Fields:
     """Fields for "Authors. 2007. Title. Venue." (ACM), "Authors: Title." and "Authors. Title. Venue." entries.
 
     An entry with a single segment (typical for web resources) is all title.
+
+    Args:
+        body: Entry text without label, URLs or DOI.
+
+    Returns:
+        ``(authors, title, venue, year)``.
     """
     parts = sentences(body)
     if len(parts) >= 3 and re.fullmatch(r"(1[89]\d\d|20\d\d)[a-z]?\.?", parts[1]):
@@ -235,7 +316,14 @@ def _fields_by_sentence(body: str) -> Fields:
 
 
 def _colon_authors(parts: list[str]) -> tuple[str, str] | None:
-    """Split a first segment like "Aaron Moss: Egg." into ("Aaron Moss", "Egg."), if it names people."""
+    """Split a first segment like "Aaron Moss: Egg." into ("Aaron Moss", "Egg."), if it names people.
+
+    Args:
+        parts: The entry's segments.
+
+    Returns:
+        ``(authors, title)``, or None.
+    """
     if not parts or ": " not in parts[0]:
         return None
     who, _, what = parts[0].partition(": ")
@@ -243,7 +331,14 @@ def _colon_authors(parts: list[str]) -> tuple[str, str] | None:
 
 
 def _fields(body: str) -> Fields:
-    """Pick the field layout that matches an entry and return (authors, title, venue, year)."""
+    """Pick the field layout that matches an entry and return (authors, title, venue, year).
+
+    Args:
+        body: Entry text without label, URLs or DOI.
+
+    Returns:
+        ``(authors, title, venue, year)``.
+    """
     prefix = surname_first_prefix(body)
     if prefix:
         return _fields_after_authors(*prefix)
@@ -259,7 +354,14 @@ def _fields(body: str) -> Fields:
 
 
 def parse_reference(raw: str) -> Reference:
-    """Parse one bibliography entry into a Reference. Unrecognised fields are left empty."""
+    """Parse one bibliography entry into a Reference. Unrecognised fields are left empty.
+
+    Args:
+        raw: The entry text, label included.
+
+    Returns:
+        The parsed reference.
+    """
     raw = clean(raw)
     label_match = LABEL.match(raw)
     label = label_match["label"] if label_match else None
@@ -286,7 +388,14 @@ def parse_reference(raw: str) -> Reference:
 
 
 def _expand(part: str) -> list[str]:
-    """Expand a citation label or numeric range: "3–5" -> ["3", "4", "5"]."""
+    """Expand a citation label or numeric range: "3–5" -> ["3", "4", "5"].
+
+    Args:
+        part: One comma-separated piece of a citation marker.
+
+    Returns:
+        The labels it stands for.
+    """
     match = re.fullmatch(r"(\d+)\s*[–-]\s*(\d+)", part)
     if match and int(match[2]) - int(match[1]) < 50:
         return [str(number) for number in range(int(match[1]), int(match[2]) + 1)]
@@ -294,7 +403,12 @@ def _expand(part: str) -> list[str]:
 
 
 def count_citations(references: list[Reference], body: str) -> None:
-    """Fill ``Reference.cited`` by scanning body text for "[3, 5–7]" markers or "Surname (1975)" mentions."""
+    """Fill ``Reference.cited`` by scanning body text for "[3, 5–7]" markers or "Surname (1975)" mentions.
+
+    Args:
+        references: Parsed references; their ``cited`` counts are updated.
+        body: Body text of all sections.
+    """
     labelled = {reference.label: reference for reference in references if reference.label}
     if labelled:
         for label in cited_labels(body):
@@ -309,7 +423,14 @@ def count_citations(references: list[Reference], body: str) -> None:
 
 
 def cited_labels(body: str) -> list[str]:
-    """Return every label cited in bracket markers, ranges expanded: "[1, 3-4]" -> ["1", "3", "4"]."""
+    """Return every label cited in bracket markers, ranges expanded: "[1, 3-4]" -> ["1", "3", "4"].
+
+    Args:
+        body: Body text.
+
+    Returns:
+        Labels, one per citation, in order.
+    """
     return [
         label
         for group in re.findall(r"\[([^\[\]]{1,60})\]", body)

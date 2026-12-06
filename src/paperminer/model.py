@@ -35,7 +35,11 @@ class Section:
 
     @property
     def text(self) -> str:
-        """The section body as one string, paragraphs separated by blank lines."""
+        """The section body as one string, paragraphs separated by blank lines.
+
+        Returns:
+            The joined paragraphs.
+        """
         return "\n\n".join(self.paragraphs)
 
 
@@ -54,15 +58,30 @@ class Paper:
     pages: int = 0
 
     def to_dict(self) -> dict[str, Any]:
-        """Return the paper as JSON-compatible dictionaries and lists."""
+        """Return the paper as JSON-compatible dictionaries and lists.
+
+        Returns:
+            Nested dictionaries mirroring the dataclasses.
+        """
         return asdict(self)
 
     def to_json(self, indent: int | None = 2) -> str:
-        """Return the paper serialized as a JSON string."""
+        """Return the paper serialized as a JSON string.
+
+        Args:
+            indent: Indentation passed to ``json.dumps``; ``None`` for one line.
+
+        Returns:
+            The JSON document.
+        """
         return json.dumps(self.to_dict(), indent=indent, ensure_ascii=False)
 
     def to_markdown(self) -> str:
-        """Return a readable Markdown rendering: title, authors, abstract, sections and references."""
+        """Return a readable Markdown rendering: title, authors, abstract, sections and references.
+
+        Returns:
+            The Markdown text, ending in a newline.
+        """
         out: list[str] = [f"# {self.title or 'Untitled'}", ""]
         if self.authors:
             out += [", ".join(self.authors), ""]

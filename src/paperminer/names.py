@@ -15,12 +15,26 @@ INITIALS = re.compile(r"^(?:[A-Z][a-z]?\.\s*-?)+$")
 
 
 def looks_like_initials(text: str) -> bool:
-    """Return True for given-name initials such as "G. H." or "J.-P."."""
+    """Return True for given-name initials such as "G. H." or "J.-P.".
+
+    Args:
+        text: Candidate text.
+
+    Returns:
+        Whether the text is only initials.
+    """
     return bool(INITIALS.match(text.replace(" ", "")))
 
 
 def looks_like_given(text: str) -> bool:
-    """Return True when text could be a given name or initials: one to three capitalised tokens."""
+    """Return True when text could be a given name or initials: one to three capitalised tokens.
+
+    Args:
+        text: Candidate text.
+
+    Returns:
+        Whether the text could be a given name.
+    """
     tokens = text.split()
     return 0 < len(tokens) <= 3 and all(token[:1].isupper() for token in tokens)
 
@@ -30,6 +44,12 @@ def looks_like_name(text: str) -> bool:
 
     A name has one to five words, no digits or email addresses, no affiliation vocabulary, and every word
     is capitalised, an initial, or a known surname particle ("van", "de", ...).
+
+    Args:
+        text: Candidate text.
+
+    Returns:
+        Whether the text looks like a name.
     """
     words = text.split()
     if not 1 <= len(words) <= 5 or re.search(r"[\d@/:]", text) or AFFILIATION_WORDS.search(text):
@@ -38,7 +58,14 @@ def looks_like_name(text: str) -> bool:
 
 
 def strip_markers(text: str) -> str:
-    """Remove affiliation superscripts and footnote symbols attached to names."""
+    """Remove affiliation superscripts and footnote symbols attached to names.
+
+    Args:
+        text: Text from a title block or reference.
+
+    Returns:
+        The text without markers.
+    """
     return SYMBOLS.sub("", MARKERS.sub("", text))
 
 
@@ -47,6 +74,12 @@ def _pair_surname_first(parts: list[str]) -> list[str]:
 
     A part of up to three words followed by initials, or a one-word part followed by the only other part
     (a given name), is read as "Surname, Given"; anything else is kept as a complete name.
+
+    Args:
+        parts: Comma-separated pieces of one author group.
+
+    Returns:
+        Names in "Given Surname" order.
     """
     names: list[str] = []
     index = 0
@@ -68,7 +101,14 @@ def _pair_surname_first(parts: list[str]) -> list[str]:
 
 
 def _tidy_part(part: str) -> str:
-    """Trim a name fragment, keeping the period of a trailing initial ("S. A." stays "S. A.")."""
+    """Trim a name fragment, keeping the period of a trailing initial ("S. A." stays "S. A.").
+
+    Args:
+        part: One comma-separated piece.
+
+    Returns:
+        The trimmed piece.
+    """
     part = part.strip(" ;")
     if part.endswith(".") and not re.search(r"(?:^|[\s.-])[A-Z][a-z]?\.$", part):
         part = part[:-1]
@@ -76,7 +116,14 @@ def _tidy_part(part: str) -> str:
 
 
 def _title_case(name: str) -> str:
-    """Rewrite ALL-CAPS surnames ("ZHANG") in title case, leaving initials alone."""
+    """Rewrite ALL-CAPS surnames ("ZHANG") in title case, leaving initials alone.
+
+    Args:
+        name: A name.
+
+    Returns:
+        The name with all-caps words title-cased.
+    """
     return " ".join(
         word.title() if len(word) > 1 and word.replace("-", "").isalpha() and word.isupper() else word
         for word in name.split()
@@ -88,6 +135,13 @@ def split_authors(text: str, surname_first: bool = True) -> list[str]:
 
     Editor markers, "et al." and affiliation superscripts are removed. Only name-like results are kept.
     Set ``surname_first=False`` for title blocks, where "Dublin, Ohio" must not become a name.
+
+    Args:
+        text: The author list.
+        surname_first: Whether "Surname, Given" pairs may occur.
+
+    Returns:
+        Names in "Given Surname" order, in their original order.
     """
     text = strip_markers(text)
     text = re.sub(r"\(eds?\.?\)|\beds?\.(?=\s|$)|\bet al\.?", "", text, flags=re.IGNORECASE)

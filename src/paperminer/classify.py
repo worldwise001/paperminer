@@ -59,12 +59,23 @@ class Classification:
 
     @property
     def body_size(self) -> float:
-        """Font size of the body text."""
+        """Font size of the body text.
+
+        Returns:
+            The body font size in points.
+        """
         return self.body_style[1]
 
 
 def dominant_style(lines: list[Line]) -> Style:
-    """Return the (font, size) pair that covers the most characters."""
+    """Return the (font, size) pair that covers the most characters.
+
+    Args:
+        lines: Lines to measure.
+
+    Returns:
+        The most common ``(font, size)``, or ``("", 0.0)`` for no lines.
+    """
     counts: Counter[Style] = Counter()
     for line in lines:
         counts[line.style] += len(line.text)
@@ -72,12 +83,26 @@ def dominant_style(lines: list[Line]) -> Style:
 
 
 def furniture_key(text: str) -> str:
-    """Normalise a running head for comparison across pages: lowercase, digits and spaces removed."""
+    """Normalise a running head for comparison across pages: lowercase, digits and spaces removed.
+
+    Args:
+        text: A line's text.
+
+    Returns:
+        The normalised key.
+    """
     return re.sub(r"[\d\s]+", "", clean(text).lower())
 
 
 def _edge_lines(page_lines: list[Line]) -> list[Line]:
-    """Lines at the very top or very bottom of a page (within two lines of the extreme)."""
+    """Lines at the very top or very bottom of a page (within two lines of the extreme).
+
+    Args:
+        page_lines: All lines of one page.
+
+    Returns:
+        The lines near the top and bottom edges.
+    """
     top = min(line.top for line in page_lines)
     bottom = max(line.top for line in page_lines)
     return [line for line in page_lines if line.top - top <= 2 * line.size or bottom - line.top <= 2 * line.size]
@@ -89,6 +114,9 @@ def mark_furniture(lines: list[Line]) -> None:
     Candidates are the lines nearest the top and bottom edge of each page, no bigger than body text (so a
     paper's title is never mistaken for the running head that repeats it). A candidate is furniture when it
     is just a number, or when the same text (ignoring digits) appears at an edge of at least three pages.
+
+    Args:
+        lines: Every line of the document; matching lines get ``role = FURNITURE``.
     """
     body_size = dominant_style(lines)[1]
     pages: dict[int, list[Line]] = {}
@@ -107,14 +135,30 @@ def mark_furniture(lines: list[Line]) -> None:
 
 
 def learn_heading_styles(lines: list[Line], body_style: Style) -> set[Style]:
-    """Return the styles used by lines that read like standard headings, excluding the body style."""
+    """Return the styles used by lines that read like standard headings, excluding the body style.
+
+    Args:
+        lines: Non-furniture lines.
+        body_style: The body text style, never a heading style.
+
+    Returns:
+        The set of heading ``(font, size)`` styles.
+    """
     styles = {line.style for line in lines if line.role != FURNITURE and KNOWN_HEADING.match(clean(line.text))}
     styles.discard(body_style)
     return styles
 
 
 def is_heading(line: Line, classification: Classification) -> bool:
-    """Return True when a line is a section heading: heading style, or a bold numbered subsection."""
+    """Return True when a line is a section heading: heading style, or a bold numbered subsection.
+
+    Args:
+        line: The line to test.
+        classification: Supplies the body size and learned heading styles.
+
+    Returns:
+        Whether the line is a heading.
+    """
     text = clean(line.text)
     if line.role == FURNITURE or len(text) > 120 or not re.search(r"[A-Za-z]", text):
         return False
@@ -125,7 +169,15 @@ def is_heading(line: Line, classification: Classification) -> bool:
 
 
 def parse_heading(line: Line, appendix: bool = False) -> Heading:
-    """Split a heading line into number ("3.2", or "A.1" in appendices), text and nesting level."""
+    """Split a heading line into number ("3.2", or "A.1" in appendices), text and nesting level.
+
+    Args:
+        line: A heading line.
+        appendix: Whether single-letter numbers ("B Proofs") are allowed.
+
+    Returns:
+        The parsed heading; ``number`` is None for unnumbered headings.
+    """
     text = clean(line.text)
     match = (
         NUMBERED_HEADING.match(text)
@@ -139,7 +191,15 @@ def parse_heading(line: Line, appendix: bool = False) -> Heading:
 
 
 def find_title(lines: list[Line], stop: int) -> list[int]:
-    """Return indexes of the title lines: the largest text in the top half of page one, before ``stop``."""
+    """Return indexes of the title lines: the largest text in the top half of page one, before ``stop``.
+
+    Args:
+        lines: Lines in reading order.
+        stop: Index of the first heading; the title comes before it.
+
+    Returns:
+        Indexes of the title lines, possibly empty.
+    """
     candidates = [index for index in range(stop) if _title_candidate(lines[index])]
     if not candidates:
         return []
@@ -149,7 +209,14 @@ def find_title(lines: list[Line], stop: int) -> list[int]:
 
 
 def _title_candidate(line: Line) -> bool:
-    """Return True for page-one, non-furniture lines in the top half of the page."""
+    """Return True for page-one, non-furniture lines in the top half of the page.
+
+    Args:
+        line: The line to test.
+
+    Returns:
+        Whether the line may be part of the title.
+    """
     return line.page == 0 and line.role != FURNITURE and line.top < line.page_height / 2
 
 
@@ -157,6 +224,12 @@ def first_run(indexes: list[int]) -> list[int]:
     """Return the leading run of consecutive integers: [3, 4, 5, 9] -> [3, 4, 5].
 
     Used so that a large section number further down page one is not swallowed into the title.
+
+    Args:
+        indexes: Sorted indexes.
+
+    Returns:
+        The leading consecutive run (empty for empty input).
     """
     run = indexes[:1]
     for index in indexes[1:]:
@@ -170,6 +243,13 @@ def _continues(first: str, second: str) -> bool:
     """Return True when ``second`` reads as the wrapped tail of heading ``first``.
 
     That is the case when the first line ends in a hyphen or a joining word, or the second starts lowercase.
+
+    Args:
+        first: Text of the first heading line.
+        second: Text of the line after it.
+
+    Returns:
+        Whether the two lines form one heading.
     """
     first, second = clean(first), clean(second)
     joining = re.search(r"(-|\b(?:of|and|the|for|in|on|with|to|a|an|via|from|by|under))$", first, re.IGNORECASE)
@@ -181,6 +261,13 @@ def merge_wrapped_headings(lines: list[Line], indexes: list[int]) -> list[int]:
 
     Two heading lines merge when they are adjacent in reading order, share a style and page, sit within a
     line and a half of each other, and the second carries no section number of its own.
+
+    Args:
+        lines: Lines in reading order. Merged lines are rewritten in place.
+        indexes: Indexes of heading lines, ascending.
+
+    Returns:
+        The heading indexes that remain after merging.
     """
     kept: list[int] = []
     for index in indexes:
@@ -200,6 +287,13 @@ def _plausible_marker(text: str, footnotes_seen: int) -> bool:
 
     Numeric markers must not run ahead of the footnotes seen so far ("25" cannot follow footnote 1),
     which keeps numbered chart labels out.
+
+    Args:
+        text: Cleaned line text.
+        footnotes_seen: How many footnotes have been found so far.
+
+    Returns:
+        Whether the text opens with a plausible footnote marker.
     """
     match = FOOTNOTE_MARK.match(text)
     if not match:
@@ -214,6 +308,14 @@ def _is_footnote(line: Line, previous: Line | None, classification: Classificati
     A footnote starts with a plausible marker ("1", "∗", "†"), reads as prose and spans a good part of the
     column, which keeps figure labels and axis numbers out. Continuation lines must directly follow the
     previous footnote line.
+
+    Args:
+        line: The line to test.
+        previous: The preceding non-furniture line, if any.
+        classification: Supplies the body size and footnote count.
+
+    Returns:
+        Whether the line belongs to a footnote.
     """
     body_size = classification.body_size
     if line.size >= body_size - 0.75 or line.top < 0.6 * line.page_height:
@@ -224,7 +326,15 @@ def _is_footnote(line: Line, previous: Line | None, classification: Classificati
 
 
 def _starts_footnote(line: Line, classification: Classification) -> bool:
-    """Return True when a line opens a new footnote, counting it as seen."""
+    """Return True when a line opens a new footnote, counting it as seen.
+
+    Args:
+        line: The line to test.
+        classification: Its ``footnotes_seen`` count is incremented on a match.
+
+    Returns:
+        Whether the line starts a footnote.
+    """
     text = clean(line.text)
     wide = line.x1 - line.x0 > 0.25 * line.page_width
     if wide and _plausible_marker(text, classification.footnotes_seen) and prose_like(text):
@@ -237,6 +347,12 @@ def prose_like(text: str) -> bool:
     """Return True for running text rather than figure labels: mostly letters, few one-character tokens.
 
     The first token is ignored, since footnotes begin with a one-character marker.
+
+    Args:
+        text: A line's text.
+
+    Returns:
+        Whether the text reads as prose.
     """
     words = text.split()[1:]
     letters = sum(char.isalpha() for char in text)
@@ -245,7 +361,16 @@ def prose_like(text: str) -> bool:
 
 
 def body_role(line: Line, previous: Line | None, classification: Classification) -> str:
-    """Classify a line inside a section: caption, footnote, body text or other (figure text, code)."""
+    """Classify a line inside a section: caption, footnote, body text or other (figure text, code).
+
+    Args:
+        line: The line to classify.
+        previous: The preceding non-furniture line, if any.
+        classification: Supplies the body size and footnote count.
+
+    Returns:
+        One of ``CAPTION``, ``FOOTNOTE``, ``BODY`` or ``OTHER``.
+    """
     text = clean(line.text)
     if CAPTION_START.match(text):
         return CAPTION
@@ -259,7 +384,14 @@ def body_role(line: Line, previous: Line | None, classification: Classification)
 
 
 def _region_after(heading: Heading) -> str:
-    """Return which region a heading opens: abstract, keywords, references or an ordinary section."""
+    """Return which region a heading opens: abstract, keywords, references or an ordinary section.
+
+    Args:
+        heading: The heading that opens the region.
+
+    Returns:
+        One of ``ABSTRACT``, ``KEYWORDS``, ``REFERENCE`` or ``BODY``.
+    """
     if ABSTRACT_HEADING.match(heading.text):
         return ABSTRACT
     if KEYWORDS_HEADING.match(heading.text):
@@ -270,7 +402,17 @@ def _region_after(heading: Heading) -> str:
 
 
 def _role_in_region(line: Line, region: str, previous: Line | None, classification: Classification) -> str:
-    """Return the role of a non-heading line given the region it sits in."""
+    """Return the role of a non-heading line given the region it sits in.
+
+    Args:
+        line: The line to classify.
+        region: The current region (a role constant).
+        previous: The preceding non-furniture line, if any.
+        classification: The classification in progress.
+
+    Returns:
+        The line's role.
+    """
     if region in (ABSTRACT, KEYWORDS, REFERENCE):
         return region
     if region == FRONT:
@@ -282,6 +424,12 @@ def find_headings(classification: Classification) -> set[int]:
     """Locate the title and the headings; fill ``classification.headings`` and return the title indexes.
 
     Once a References heading has been passed, single-letter numbers ("B Proofs") count as appendices.
+
+    Args:
+        classification: The classification in progress; its ``headings`` map is filled.
+
+    Returns:
+        Indexes of the title lines.
     """
     lines = classification.lines
     heading_indexes = [i for i, line in enumerate(lines) if is_heading(line, classification)]
@@ -297,7 +445,12 @@ def find_headings(classification: Classification) -> set[int]:
 
 
 def assign_roles(classification: Classification, title_indexes: set[int]) -> None:
-    """Walk the lines in reading order, tracking the current region, and set every line's role."""
+    """Walk the lines in reading order, tracking the current region, and set every line's role.
+
+    Args:
+        classification: The classification whose lines get their roles.
+        title_indexes: Indexes of the title lines.
+    """
     region, previous = FRONT, None
     for index, line in enumerate(classification.lines):
         if line.role == FURNITURE:
@@ -315,7 +468,14 @@ def assign_roles(classification: Classification, title_indexes: set[int]) -> Non
 
 
 def classify(lines: list[Line]) -> Classification:
-    """Assign ``line.role`` for every line (in reading order) and return the classification."""
+    """Assign ``line.role`` for every line (in reading order) and return the classification.
+
+    Args:
+        lines: Lines in reading order. Roles are written to each line.
+
+    Returns:
+        The classification: lines, styles and headings.
+    """
     mark_furniture(lines)
     content = [line for line in lines if line.role != FURNITURE]
     body_style = dominant_style(content)

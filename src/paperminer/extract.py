@@ -41,22 +41,42 @@ class Line:
 
     @property
     def bold(self) -> bool:
-        """Whether the line's dominant font looks bold, judged from the font name."""
+        """Whether the line's dominant font looks bold, judged from the font name.
+
+        Returns:
+            True when the font name contains a bold marker.
+        """
         name = self.font.lower()
         return any(marker in name for marker in BOLD_MARKERS)
 
     @property
     def style(self) -> Style:
-        """The (font name, size) pair used to compare lines' typography."""
+        """The (font name, size) pair used to compare lines' typography.
+
+        Returns:
+            ``(font, size)``.
+        """
         return (self.font, self.size)
 
     @property
     def top(self) -> float:
-        """Distance from the top of the page (pdfminer's y axis points up)."""
+        """Distance from the top of the page (pdfminer's y axis points up).
+
+        Returns:
+            Points from the top edge to the top of the line.
+        """
         return self.page_height - self.y1
 
 
 def _dominant_style(line: LTTextLineHorizontal) -> Style:
+    """Return the (font, size) pair used by most non-blank characters of a line.
+
+    Args:
+        line: A pdfminer text line.
+
+    Returns:
+        The dominant style, or ``("", 0.0)`` for a line with no visible characters.
+    """
     counts: Counter[Style] = Counter()
     for char in line:
         if isinstance(char, LTChar) and char.get_text().strip():
@@ -67,6 +87,15 @@ def _dominant_style(line: LTTextLineHorizontal) -> Style:
 
 
 def _iter_lines(page: LTPage, page_no: int) -> Iterator[Line]:
+    """Yield the non-empty horizontal text lines of one laid-out page.
+
+    Args:
+        page: A page laid out by pdfminer.
+        page_no: The 0-based page number.
+
+    Yields:
+        Line records for the page, in pdfminer's box order.
+    """
     for box_no, element in enumerate(page):
         if not isinstance(element, LTTextBoxHorizontal):
             continue
@@ -93,7 +122,15 @@ def _iter_lines(page: LTPage, page_no: int) -> Iterator[Line]:
 
 
 def extract_lines(source: PdfSource, laparams: LAParams | None = None) -> list[Line]:
-    """Return every horizontal text line in reading order (as pdfminer orders boxes)."""
+    """Return every horizontal text line in reading order (as pdfminer orders boxes).
+
+    Args:
+        source: Path or binary file object of the PDF.
+        laparams: pdfminer layout parameters; defaults to ``LAParams()``.
+
+    Returns:
+        Every line of the document.
+    """
     if laparams is None:
         laparams = LAParams()
     lines: list[Line] = []

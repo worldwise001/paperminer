@@ -11,7 +11,11 @@ from paperminer.parser import assemble
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Return the argument parser for the ``paperminer`` command."""
+    """Return the argument parser for the ``paperminer`` command.
+
+    Returns:
+        The configured parser.
+    """
     parser = argparse.ArgumentParser(
         prog="paperminer",
         description="Extract the title, authors, abstract, sections and references of a research paper PDF.",
@@ -30,7 +34,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def render(pdf: str, output_format: str) -> str:
-    """Parse ``pdf`` and return it rendered in ``output_format``."""
+    """Parse ``pdf`` and return it rendered in ``output_format``.
+
+    Args:
+        pdf: Path to the PDF.
+        output_format: ``json``, ``markdown`` or ``lines``.
+
+    Returns:
+        The rendered text.
+    """
     classification = classify(reading_order(extract_lines(pdf)))
     if output_format == "lines":
         return "".join(
@@ -41,7 +53,15 @@ def render(pdf: str, output_format: str) -> str:
 
 
 def main(argv: list[str] | None = None, stdout: TextIO = sys.stdout) -> int:
-    """Run the command line interface and return the process exit status."""
+    """Run the command line interface and return the process exit status.
+
+    Args:
+        argv: Arguments without the program name; ``None`` reads ``sys.argv``.
+        stdout: Where output goes when ``--output`` is not given.
+
+    Returns:
+        0 on success, 1 when the PDF does not exist.
+    """
     args = build_parser().parse_args(argv)
     try:
         text = render(args.pdf, args.format)

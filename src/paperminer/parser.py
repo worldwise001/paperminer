@@ -21,6 +21,14 @@ def _new_paragraph(previous: Line, line: Line, adjacent: bool) -> bool:
     A paragraph starts after a vertical gap noticeably bigger than a line, or with a first-line indent
     after a line that ended a sentence. The gap test is only used for lines that were adjacent in reading
     order, so a figure between two lines does not split a paragraph.
+
+    Args:
+        previous: The preceding body line.
+        line: The line to test.
+        adjacent: Whether the two lines were neighbours in reading order.
+
+    Returns:
+        Whether ``line`` opens a paragraph.
     """
     if line.page == previous.page and adjacent and line.top - previous.top > 1.6 * max(line.size, previous.size):
         return True
@@ -29,7 +37,15 @@ def _new_paragraph(previous: Line, line: Line, adjacent: bool) -> bool:
 
 
 def paragraphs(lines: list[Line], positions: list[int]) -> list[str]:
-    """Group body lines into paragraphs; ``positions`` are the lines' indexes in reading order."""
+    """Group body lines into paragraphs; ``positions`` are the lines' indexes in reading order.
+
+    Args:
+        lines: Body lines of one section.
+        positions: Each line's index in reading order.
+
+    Returns:
+        The paragraphs, each joined into one string.
+    """
     groups: list[list[str]] = []
     for i, line in enumerate(lines):
         if not groups or _new_paragraph(lines[i - 1], line, positions[i] == positions[i - 1] + 1):
@@ -43,6 +59,12 @@ def front_matter_authors(lines: list[Line]) -> list[str]:
 
     Title blocks mix names, affiliations and emails. Names are set in one style, usually the largest one
     in the block, so among the styles that yield plausible names the largest wins (ties: most names).
+
+    Args:
+        lines: Lines with the ``FRONT`` role.
+
+    Returns:
+        Author names, de-duplicated, in order.
     """
     by_style: dict[Style, list[str]] = {}
     for line in lines:
@@ -58,7 +80,14 @@ def front_matter_authors(lines: list[Line]) -> list[str]:
 
 
 def abstract_from_front(lines: list[Line]) -> str | None:
-    """Return an untitled abstract: the first pdfminer box in the title block that reads like a paragraph."""
+    """Return an untitled abstract: the first pdfminer box in the title block that reads like a paragraph.
+
+    Args:
+        lines: Lines with the ``FRONT`` role.
+
+    Returns:
+        The abstract text, or None when no box qualifies.
+    """
     boxes: dict[tuple[int, int], list[Line]] = {}
     for line in lines:
         boxes.setdefault((line.page, line.box), []).append(line)
@@ -69,7 +98,15 @@ def abstract_from_front(lines: list[Line]) -> str | None:
 
 
 def keywords(lines: list[Line], body_size: float) -> list[str]:
-    """Split keyword/CCS-concept lines into terms, stopping at the first smaller-print line."""
+    """Split keyword/CCS-concept lines into terms, stopping at the first smaller-print line.
+
+    Args:
+        lines: Lines with the ``KEYWORDS`` role.
+        body_size: Body font size; smaller lines end the list.
+
+    Returns:
+        The keyword terms.
+    """
     kept: list[str] = []
     for line in lines:
         if line.size < body_size - 0.5:
@@ -80,7 +117,14 @@ def keywords(lines: list[Line], body_size: float) -> list[str]:
 
 
 def group_footnotes(lines: list[Line]) -> list[str]:
-    """Join footnote lines into one string per footnote; a line with a marker starts a new footnote."""
+    """Join footnote lines into one string per footnote; a line with a marker starts a new footnote.
+
+    Args:
+        lines: Lines with the ``FOOTNOTE`` role, in reading order.
+
+    Returns:
+        One string per footnote.
+    """
     notes: list[list[str]] = []
     for line in lines:
         if not notes or roles.FOOTNOTE_MARK.match(clean(line.text)):
@@ -90,12 +134,20 @@ def group_footnotes(lines: list[Line]) -> list[str]:
 
 
 def build_sections(classification: Classification) -> list[Section]:
-    """Create a Section for each body heading and fill it with paragraphs of body text."""
+    """Create a Section for each body heading and fill it with paragraphs of body text.
+
+    Args:
+        classification: The classified document.
+
+    Returns:
+        Body sections in reading order (abstract, keyword and reference regions excluded).
+    """
     sections: list[Section] = []
     members: list[Line] = []
     positions: list[int] = []
 
     def flush() -> None:
+        """Store the collected body lines as paragraphs of the current section and reset."""
         if sections:
             sections[-1].paragraphs = paragraphs(members, positions)
         members.clear()
@@ -117,7 +169,14 @@ def build_sections(classification: Classification) -> list[Section]:
 
 
 def assemble(classification: Classification) -> Paper:
-    """Turn a classification into a Paper (title, authors, abstract, sections, references, ...)."""
+    """Turn a classification into a Paper (title, authors, abstract, sections, references, ...).
+
+    Args:
+        classification: The classified document.
+
+    Returns:
+        The assembled paper.
+    """
     by_role: dict[str, list[Line]] = defaultdict(list)
     for line in classification.lines:
         by_role[line.role].append(line)
@@ -139,7 +198,14 @@ def assemble(classification: Classification) -> Paper:
 
 
 def title_text(lines: list[Line]) -> str | None:
-    """Join the title lines, dropping trailing footnote symbols ("Title∗")."""
+    """Join the title lines, dropping trailing footnote symbols ("Title∗").
+
+    Args:
+        lines: Lines with the ``TITLE`` role.
+
+    Returns:
+        The title, or None when there is none.
+    """
     return join_lines(line.text for line in lines).rstrip("∗*†‡") or None
 
 
@@ -148,21 +214,49 @@ def abstract_text(abstract_lines: list[Line], front: list[Line]) -> str | None:
 
     That is the lines under an Abstract heading (minus an inline "Abstract—" prefix), or failing that an
     untitled abstract paragraph from the title block.
+
+    Args:
+        abstract_lines: Lines with the ``ABSTRACT`` role.
+        front: Lines with the ``FRONT`` role, used as a fallback.
+
+    Returns:
+        The abstract, or None when none was found.
     """
     text = join_lines(clean(roles.INLINE_ABSTRACT.sub("", line.text)) for line in abstract_lines)
     return text or abstract_from_front(front)
 
 
 def parse_lines(lines: list[Line]) -> Paper:
-    """Parse already-extracted lines (any order) into a Paper."""
+    """Parse already-extracted lines (any order) into a Paper.
+
+    Args:
+        lines: Lines from ``extract_lines`` or built by hand.
+
+    Returns:
+        The parsed paper.
+    """
     return assemble(classify(reading_order(lines)))
 
 
 def parse(source: PdfSource) -> Paper:
-    """Parse a research paper PDF (path or binary file object) into a Paper."""
+    """Parse a research paper PDF (path or binary file object) into a Paper.
+
+    Args:
+        source: Path or binary file object of the PDF.
+
+    Returns:
+        The parsed paper.
+    """
     return parse_lines(extract_lines(source))
 
 
 def role_counts(classification: Classification) -> Counter[str]:
-    """Count lines per role; handy when tuning the heuristics on a new layout."""
+    """Count lines per role; handy when tuning the heuristics on a new layout.
+
+    Args:
+        classification: A classified document.
+
+    Returns:
+        Number of lines per role.
+    """
     return Counter(line.role for line in classification.lines)

@@ -63,6 +63,7 @@ uv sync                        # create .venv with dev tools (or let direnv's `l
 uv run ruff check src/ tests/  # lint, Google-style docstrings, McCabe complexity <= 10
 uv run ruff format src/ tests/ # formatting
 uv run mypy                    # mypy --strict over src/ and tests/
+uv run pydoclint src            # Google-style docstrings match the signatures
 uv run pytest                  # tests + branch coverage (fails under 90%)
 uv run xenon --max-absolute B --max-modules B --max-average A src/paperminer  # complexity gate
 ```
@@ -74,6 +75,6 @@ To also smoke-test a folder of real papers locally:
 PAPERMINER_SAMPLES=~/papers uv run pytest tests/test_samples.py
 ```
 
-CI (GitHub Actions) runs all of the above on Python 3.10–3.14. The coverage badge is published to the
+Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md). CI (GitHub Actions) runs all of the above on Python 3.10–3.14. The coverage badge is published to the
 `python-coverage-comment-action-data` branch by
 [python-coverage-comment-action](https://github.com/py-cov-action/python-coverage-comment-action).

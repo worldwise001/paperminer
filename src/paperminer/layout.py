@@ -22,6 +22,13 @@ def column_of(line: Line, two_column: bool) -> int:
 
     On a one-column page every line is LEFT. On a two-column page a line is SPAN when it crosses the
     vertical middle of the page by more than a couple of points on both sides.
+
+    Args:
+        line: The line to place.
+        two_column: Whether the line's page has two columns.
+
+    Returns:
+        ``LEFT``, ``RIGHT`` or ``SPAN``.
     """
     if not two_column:
         return LEFT
@@ -34,7 +41,14 @@ def column_of(line: Line, two_column: bool) -> int:
 
 
 def is_two_column(lines: list[Line]) -> bool:
-    """Decide whether a page's lines form two columns by counting lines confined to each half."""
+    """Decide whether a page's lines form two columns by counting lines confined to each half.
+
+    Args:
+        lines: All lines of one page.
+
+    Returns:
+        Whether the page has two columns.
+    """
     if not lines:
         return False
     middle = lines[0].page_width / 2
@@ -44,7 +58,14 @@ def is_two_column(lines: list[Line]) -> bool:
 
 
 def merge_fragments(lines: list[Line]) -> Line:
-    """Join fragments that share a baseline into one line, left to right, keeping the dominant style."""
+    """Join fragments that share a baseline into one line, left to right, keeping the dominant style.
+
+    Args:
+        lines: Fragments on one baseline (at least one).
+
+    Returns:
+        A single line spanning all the fragments.
+    """
     ordered = sorted(lines, key=lambda line: line.x0)
     widest = max(ordered, key=lambda line: len(line.text))
     return Line(
@@ -63,13 +84,28 @@ def merge_fragments(lines: list[Line]) -> Line:
 
 
 def _same_baseline(a: Line, b: Line) -> bool:
-    """Return True when two lines sit on the same baseline (tops within the tolerance)."""
+    """Return True when two lines sit on the same baseline (tops within the tolerance).
+
+    Args:
+        a: One line.
+        b: Another line.
+
+    Returns:
+        Whether they share a baseline.
+    """
     tolerance = BASELINE_TOLERANCE * max(a.size, b.size, 1.0)
     return abs(a.top - b.top) <= tolerance
 
 
 def _merge_column(lines: list[Line]) -> list[Line]:
-    """Sort one column top to bottom and merge fragments that share a baseline."""
+    """Sort one column top to bottom and merge fragments that share a baseline.
+
+    Args:
+        lines: Lines of one column, in any order.
+
+    Returns:
+        The column's lines, top to bottom, fragments merged.
+    """
     merged: list[Line] = []
     group: list[Line] = []
     for line in sorted(lines, key=lambda line: (line.top, line.x0)):
@@ -87,6 +123,12 @@ def order_page(lines: list[Line]) -> list[Line]:
 
     Spanning lines (titles, wide figures, one-column pages) cut the page into horizontal bands; inside each
     band the left column is read before the right column.
+
+    Args:
+        lines: All lines of one page.
+
+    Returns:
+        The page's lines in reading order.
     """
     two_column = is_two_column(lines)
     columns: dict[int, list[Line]] = {LEFT: [], RIGHT: [], SPAN: []}
@@ -109,7 +151,14 @@ def order_page(lines: list[Line]) -> list[Line]:
 
 
 def reading_order(lines: list[Line]) -> list[Line]:
-    """Return all lines of a document in reading order, page by page."""
+    """Return all lines of a document in reading order, page by page.
+
+    Args:
+        lines: All lines, grouped by page in page order.
+
+    Returns:
+        The lines in reading order.
+    """
     ordered: list[Line] = []
     for _, page_lines in groupby(lines, key=lambda line: line.page):
         ordered.extend(order_page(list(page_lines)))
