@@ -10,22 +10,24 @@ permissions: {}
 
 jobs:
   gate:
-    name: CI passed on this commit
+    name: CI and Semgrep passed on this commit
     runs-on: ubuntu-latest
     permissions:
       actions: read
     steps:
-      - name: Require a successful CI run for ${{ github.sha }}
+      - name: Require successful CI and Semgrep runs for ${{ github.sha }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
-          count=$(gh api "repos/${REPO}/actions/workflows/ci.yml/runs?head_sha=${SHA}&status=success" --jq '.total_count')
-          if [ "${count}" -lt 1 ]; then
-            echo "::error::No successful CI run found for ${SHA}. Wait for CI on main to pass, then re-run."
-            exit 1
-          fi
+          for workflow in ci.yml semgrep.yml; do
+            count=$(gh api "repos/${REPO}/actions/workflows/${workflow}/runs?head_sha=${SHA}&status=success" --jq '.total_count')
+            if [ "${count}" -lt 1 ]; then
+              echo "::error::No successful ${workflow} run found for ${SHA}. Wait for it to pass on main, then re-run."
+              exit 1
+            fi
+          done
 
   build:
     name: Build and check distributions
@@ -34,10 +36,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Tag must match the pyproject version
             env:
           TAG: ${{ github.event.release.tag_name }}
@@ -50,7 +52,7 @@ jobs:
       - run: uv build
       - name: twine check
         run: uvx twine check --strict dist/*
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
@@ -66,8 +68,8 @@ jobs:
     permissions:
       id-token: write # PyPI Trusted Publishing (OIDC)
     steps:
-      - uses: actions/download-artifact@v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
